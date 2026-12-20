@@ -692,7 +692,7 @@ function fresh(){
   };
 }
 let S = fresh();
-let timerId=null, toastId=null, filmId=null, chatId=null;
+let timerId=null, toastId=null, chatId=null;
 
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
@@ -1805,7 +1805,11 @@ function render(){
   if(S.view==="landing"){ setupReveal(); paintActs(); actsPlay(); }
   else if(!S.immersing){ clearInterval(actId); }
 }
-function go(v){ S.view=v; S.bell=false; S.drawer=false; window.scrollTo(0,0); render(); }
+function go(v){
+  /* any navigation also dismisses whatever is layered over the page */
+  S.view=v; S.bell=false; S.drawer=false; S.immersing=false; S.person=null;
+  clearInterval(actId); window.scrollTo(0,0); render();
+}
 function toast(m){ S.toast=m; renderOver(); clearTimeout(toastId); toastId=setTimeout(()=>{S.toast=null;renderOver();},2800); }
 function setTheme(t){ S.theme=t; document.documentElement.setAttribute("data-theme",t); try{localStorage.setItem("mv-theme",t)}catch(e){} }
 
@@ -1874,7 +1878,7 @@ const A = {
  seenNotes(){ S.notes.forEach(n=>n.seen=true); render(); },
  start(d){ S.role=d.r; go(d.r==="student"?"dashboard":d.r==="parent"?"parent":"teacher"); if(!S.tourDone[d.r]){ setTimeout(()=>{ if(S.view!=="landing"){ S.tour=d.r; S.tourStep=0; S.tourDone[d.r]=true; renderOver(); } },700); } },
  role(d){ S.role=d.r; S.loopFilter="all"; go(d.r==="student"?"dashboard":d.r==="parent"?"parent":"teacher"); },
- reset(){ clearInterval(timerId); clearInterval(filmId); const th=S.theme; S=fresh(); S.theme=th; S.view="landing"; render(); },
+ reset(){ clearInterval(timerId); clearInterval(actId); const th=S.theme; S=fresh(); S.theme=th; S.view="landing"; render(); },
  go(d){ if(d.v==="vibe-start" && S.t.submitted){ go("result"); return; } if(d.v==="vibe-start" && S.t.started && S.view!=="vibe-start"){ go("test"); tickStart(); return; } if(d.v==="teacher-student" && !S.tStudent) S.tStudent="aarav"; go(d.v); },
  demo(){ loadDemo(); toast("Demo answers loaded"); go("predict"); },
  demoFill(){ S.t.ans={...DEMO.ans}; S.t.conf={...DEMO.conf}; S.t.time={...DEMO.time}; S.t.cur=9; render(); toast("Demo answers filled in. Submit when ready"); },
